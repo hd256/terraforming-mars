@@ -38,6 +38,7 @@ function newGameConfig(overrides: Partial<NewGameConfig> = {}): NewGameConfig {
       starwars: false,
       underworld: false,
       deltaProject: false,
+      extras: false,
     },
     boards: boardOptions(RandomBoardOption.OFFICIAL),
     seed: 0,
@@ -46,7 +47,7 @@ function newGameConfig(overrides: Partial<NewGameConfig> = {}): NewGameConfig {
     undoOption: false,
     showTimers: false,
     fastModeOption: false,
-    showOtherPlayersVP: false,
+    showVP: 'yours',
     aresExtremeVariant: false,
     politicalAgendasExtension: 'Standard',
     solarPhaseOption: false,
@@ -97,10 +98,10 @@ const NO_ERRORS: ValidationErrors = {
   infiniteEnergyBug: false,
   altVenusBoardOnAmazonis: false,
   prelude2WithoutPrelude: false,
-  deltaProjectWithoutPrelude: false,
   notEnoughCorporations: 0,
-  modularMAInDevelopment: false,
   invalidCustomMA: '',
+  milestonesMissingExpansions: false,
+  awardsMissingExpansions: false,
 };
 
 function helpers(
@@ -109,6 +110,8 @@ function helpers(
   return {
     getCardCompatibility: (name) => cards[name] ?? [],
     getColonyExpansion: (name) => colonies[name],
+    getMilestoneExpansion: (name) => name === 'Terraformer' ? 'moon' : undefined,
+    getAwardExpansion: (name) => name === 'Politician' ? 'turmoil' : undefined,
   };
 }
 
@@ -198,17 +201,15 @@ describe('validateNewGameConfig', () => {
     expect(validate({expansions: {...expansions, prelude: true}}).prelude2WithoutPrelude).is.false;
   });
 
-  it('delta project without prelude', () => {
-    const expansions = newGameConfig().expansions;
-    expect(validate({expansions: {...expansions, deltaProject: true}}).deltaProjectWithoutPrelude).is.true;
-    expect(validate({expansions: {...expansions, deltaProject: true, prelude: true}}).deltaProjectWithoutPrelude).is.false;
-    expect(validate({expansions: {...expansions, prelude: true}}).deltaProjectWithoutPrelude).is.false;
-  });
-
-  it('warns that the official random milestones and awards are in development', () => {
-    expect(validate({modularMA: true}).modularMAInDevelopment).is.true;
-    expect(validate({modularMA: false}).modularMAInDevelopment).is.false;
-  });
+  for (const run of [
+    {prelude: false, expected: NO_ERRORS},
+    {prelude: true, expected: NO_ERRORS},
+  ]) {
+    it(`accepts Delta Project with Prelude ${run.prelude ? 'enabled' : 'disabled'}`, () => {
+      const expansions = {...newGameConfig().expansions, deltaProject: true, prelude: run.prelude};
+      expect(validate({expansions})).deep.eq(run.expected);
+    });
+  }
 
   it('not enough corporations', () => {
     const corps = [CardName.ECOLINE, CardName.HELION, CardName.THORGATE];
@@ -293,7 +294,36 @@ describe('validateNewGameConfig', () => {
     expect(validate({randomMA: RandomMAOptionType.MANUAL, customMA}).invalidCustomMA).eq('');
     expect(validate({randomMA: RandomMAOptionType.MANUAL}).invalidCustomMA).eq('randomMA Manual requires customMA');
     expect(validate({randomMA: RandomMAOptionType.LIMITED, customMA}).invalidCustomMA).eq('customMA requires randomMA to be Manual');
-    expect(validate({randomMA: RandomMAOptionType.MANUAL, customMA: {...customMA, awards: ['Banker']}}).invalidCustomMA).eq('customMA must have 5 awards');
+    expect(validate({randomMA: RandomMAOptionType.MANUAL, customMA: {...customMA, awards: ['Banker']}}).invalidCustomMA).eq('You must have between 3 and 8 custom awards');
+  });
+
+  it('milestones and awards missing expansions', () => {
+    const customMA = {
+      milestones: ['Terraformer', 'Gardener', 'Builder', 'Mayor', 'Planner'],
+      awards: ['Politician', 'Scientist', 'Thermalist', 'Miner', 'Celebrity'],
+    } as const;
+    const errors = validate({randomMA: RandomMAOptionType.MANUAL, customMA});
+    expect(errors.milestonesMissingExpansions).is.true;
+    expect(errors.awardsMissingExpansions).is.true;
+
+    const expansions = {...newGameConfig().expansions, moon: true, turmoil: true};
+    const enabled = validate({randomMA: RandomMAOptionType.MANUAL, customMA, expansions});
+    expect(enabled.milestonesMissingExpansions).is.false;
+    expect(enabled.awardsMissingExpansions).is.false;
+  });
+
+  it('malformed custom milestones and awards are invalid, not a crash', () => {
+    const malformed = [null, {milestones: ['Terraformer']}, {milestones: ['Terraformer'], awards: 'Politician'}] as unknown as Array<NewGameConfig['customMA']>;
+    for (const customMA of malformed) {
+      const errors = validate({randomMA: RandomMAOptionType.MANUAL, customMA});
+      expect(errors.invalidCustomMA).not.eq('');
+      expect(errors.milestonesMissingExpansions).is.false;
+      expect(errors.awardsMissingExpansions).is.false;
+    }
+  });
+
+  it('ignores milestones and awards in solo games', () => {
+    expect(validate({players: players(1), randomMA: RandomMAOptionType.MANUAL}).invalidCustomMA).eq('');
   });
 
   it('messages', () => {

@@ -13,7 +13,7 @@ import {ICorporationCard} from './cards/corporation/ICorporationCard';
 import {Phase} from '../common/Phase';
 import {IPlayer} from './IPlayer';
 import {PlayerId, GameId, SpectatorId, SpaceId, isGameId} from '../common/Types';
-import {AndThen, DeferredAction} from './deferredActions/DeferredAction';
+import {AndThen, IDeferredAction} from './deferredActions/DeferredAction';
 import {Priority} from './deferredActions/Priority';
 import {DeferredActionsQueue} from './deferredActions/DeferredActionsQueue';
 import {SerializedGame} from './SerializedGame';
@@ -24,10 +24,10 @@ import {ICard} from './cards/ICard';
 import {Turmoil} from './turmoil/Turmoil';
 import {AresData} from '../common/ares/AresData';
 import {MoonData} from './moon/MoonData';
-import {SeededRandom} from '../common/utils/Random';
+import {GameRandom} from '../common/utils/Random';
 import {PathfindersData} from './pathfinders/PathfindersData';
 import {GameOptions} from './game/GameOptions';
-import {CorporationDeck, PreludeDeck, ProjectDeck, CeoDeck} from './cards/Deck';
+import {CorporationDeck, PreludeDeck, ProjectDeck, CeoDeck} from '@/server/cards/Decks';
 import {Tag} from '../common/cards/Tag';
 import {Tile} from './Tile';
 import {Logger} from './logs/Logger';
@@ -37,6 +37,7 @@ import {OrOptions} from './inputs/OrOptions';
 import {IStandardProjectCard} from './cards/IStandardProjectCard';
 import {GlobalParameterTracks} from '@/server/boards/GlobalParameterTracks';
 import {Resource} from '@/common/Resource';
+import {isObject} from '@/common/utils/utils';
 
 export interface Score {
   corporation: String;
@@ -49,7 +50,7 @@ export interface IGame extends Logger {
   readonly gameOptions: Readonly<GameOptions>;
   // Game-level data
   lastSaveId: number;
-  readonly rng: SeededRandom;
+  readonly rng: GameRandom;
   readonly spectatorId: SpectatorId;
   deferredActions: DeferredActionsQueue;
   /** Run every deferred action, including any added while running them, and then call `cb`. */
@@ -62,6 +63,18 @@ export interface IGame extends Logger {
   resettable: boolean;
   generation: number;
   readonly players: ReadonlyArray<IPlayer>;
+  /**
+   * MarsBot's player in an automa game, otherwise undefined.
+   *
+   * It is not in `players` because its turns don't go through the players' turn order.
+   */
+  readonly marsBotPlayer: IPlayer | undefined;
+  /**
+   * `players` and MarsBot's player.
+   *
+   * For anything MarsBot can own, like tiles, delegates and milestones.
+   */
+  readonly playersPlusMarsBot: ReadonlyArray<IPlayer>;
   readonly playersInGenerationOrder: ReadonlyArray<IPlayer>;
 
   /**
@@ -145,7 +158,7 @@ export interface IGame extends Logger {
   isSoloMode() :boolean;
   // Retrieve a player by its id
   getPlayerById(id: PlayerId): IPlayer;
-  defer<T>(action: DeferredAction<T>, priority?: Priority): AndThen<T>;
+  defer<T>(action: IDeferredAction<T>, priority?: Priority): AndThen<T>;
   milestoneClaimed(milestone: IMilestone): boolean;
   /** Returns true if Mars is fully terraformed, meaning the game should end with this generation. */
   marsIsTerraformed(): boolean;
@@ -293,6 +306,6 @@ export interface IGame extends Logger {
   getActionCount(): number;
 }
 
-export function isIGame(object: any): object is IGame {
-  return object !== undefined && object.hasOwnProperty('id') && isGameId(object.id);
+export function isIGame(object: unknown): object is IGame {
+  return isObject(object) && 'id' in object && isGameId(object.id);
 }

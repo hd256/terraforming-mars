@@ -48,7 +48,7 @@ export class SelectInitialCards extends OptionsInput<undefined> {
         }),
     );
 
-    if (game.gameOptions.preludeExtension) {
+    if (game.gameOptions.expansions.prelude) {
       const playablePreludes = game.gameOptions.playablePreludes;
       this.push('prelude',
         new SelectCard(titles.SELECT_PRELUDE_TITLE, undefined, player.dealtPreludeCards, {min: playablePreludes, max: playablePreludes})
@@ -61,7 +61,7 @@ export class SelectInitialCards extends OptionsInput<undefined> {
           }));
     }
 
-    if (game.gameOptions.ceoExtension) {
+    if (game.gameOptions.expansions.ceo) {
       this.push('ceo',
         new SelectCard(titles.SELECT_CEO_TITLE, undefined, player.dealtCeoCards, {min: 1, max: 1}).andThen((ceoCards) => {
           if (ceoCards.length !== 1) {
