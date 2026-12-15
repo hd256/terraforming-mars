@@ -76,7 +76,7 @@ import {UnderworldData} from './underworld/UnderworldData';
 import {UnderworldExpansion} from './underworld/UnderworldExpansion';
 import {SendDelegateToArea} from './deferredActions/SendDelegateToArea';
 import {BuildColony} from './deferredActions/BuildColony';
-import {newInitialDraft, newPreludeDraft, newCEOsDraft, newStandardDraft} from './Draft';
+import {newInitialDraft, newPreludeDraft, newCEOsDraft, newStandardDraft, newCorpPoolDraft} from './Draft';
 import {partition, sum, toID, toName} from '../common/utils/utils';
 import {corporationCardsFromJSON} from './createCard';
 import {OrOptions} from './inputs/OrOptions';
@@ -1861,11 +1861,21 @@ export class Game implements IGame, Logger {
       if (game.phase === Phase.INITIALDRAFTING) {
         switch (game.initialDraftIteration) {
         case 1:
-        case 2:
           newInitialDraft(game).restoreDraft();
           break;
+        case 2:
+          if (game.corpDraftTurn !== undefined) {
+            newCorpPoolDraft(game, 1).restoreDraft();
+          } else {
+            newInitialDraft(game).restoreDraft();
+          }
+          break;
         case 3:
-          newPreludeDraft(game).restoreDraft();
+          if (game.corpDraftTurn !== undefined) {
+            newCorpPoolDraft(game, 2).restoreDraft();
+          } else {
+            newPreludeDraft(game).restoreDraft();
+          }
           break;
         case 4:
           newCEOsDraft(game).restoreDraft();

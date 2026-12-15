@@ -11,6 +11,7 @@ import {SelectInitialCards} from '../src/server/inputs/SelectInitialCards';
 import {TestPlayer} from './TestPlayer';
 import {Message} from '@/common/logs/Message';
 import {Phase} from '@/common/Phase';
+import {Game} from '@/server/Game';
 
 // Tests for drafting
 describe('drafting', () => {
@@ -1219,6 +1220,94 @@ describe('drafting', () => {
     selectCard(player, CardName.BIRDS);
     selectCard(otherPlayer, CardName.BEAM_FROM_A_THORIUM_ASTEROID);
   }
+
+  it('2 player - initial draft + corp pool draft - restore on server restart', () => {
+    const [game, player, otherPlayer] = testGame(2, {
+      skipInitialShuffling: true,
+      draftVariant: true,
+      initialDraftVariant: true,
+      corpPoolDraftVariant: true,
+    });
+
+    // Complete initial project draft round 1 (4 picks each, 5th auto-drafted)
+    for (let round = 0; round < 4; round++) {
+      selectCard(player, draftSelection(player)[0]);
+      selectCard(otherPlayer, draftSelection(otherPlayer)[0]);
+    }
+
+    // Now in corp pool draft round 1: player 1's turn
+    expect(game.initialDraftIteration).eq(2);
+    expect(game.corpDraftTurn).eq(0);
+    expect(cast(player.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (First pick)');
+    expect(otherPlayer.getWaitingFor()).is.undefined;
+
+    // Player 1 picks a corp; now player 2's turn
+    const firstCorp = cast(player.getWaitingFor(), SelectCard).cards[0].name;
+    selectCard(player, firstCorp);
+    expect(game.corpDraftTurn).eq(1);
+    expect(player.getWaitingFor()).is.undefined;
+    expect(cast(otherPlayer.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (First pick)');
+
+    function pickCard(p: IPlayer, cardName: CardName) {
+      const input = cast(p.getWaitingFor(), SelectCard);
+      const card = input.cards.find((c) => c.name === cardName);
+      if (card === undefined) {
+        throw new Error(`${cardName} isn't in list`);
+      }
+      p.process({type: 'card', cards: [card.name]});
+    }
+
+    // Simulate server restart during corp pool draft round 1
+    let restored = Game.deserialize(game.serialize());
+    let restoredP1 = restored.getPlayerById(player.id);
+    let restoredP2 = restored.getPlayerById(otherPlayer.id);
+    expect(restored.initialDraftIteration).eq(2);
+    expect(restored.corpDraftTurn).eq(1);
+    expect(restoredP1.getWaitingFor()).is.undefined;
+    expect(cast(restoredP2.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (First pick)');
+
+    // Player 2 picks a corp -> moves to initial project draft round 2
+    const secondCorp = cast(restoredP2.getWaitingFor(), SelectCard).cards[1].name;
+    pickCard(restoredP2, secondCorp);
+    expect(restored.corpDraftTurn).is.undefined;
+    expect(restored.initialDraftIteration).eq(2);
+    expect(restoredP1.getWaitingFor()).is.not.undefined;
+    expect(restoredP2.getWaitingFor()).is.not.undefined;
+
+    // Complete initial project draft round 2
+    for (let round = 0; round < 4; round++) {
+      pickCard(restoredP1, draftSelection(restoredP1)[0]);
+      pickCard(restoredP2, draftSelection(restoredP2)[0]);
+    }
+
+    // Now in corp pool draft round 2: player 2's turn first
+    expect(restored.initialDraftIteration).eq(3);
+    expect(restored.corpDraftTurn).eq(1);
+    expect(restoredP1.getWaitingFor()).is.undefined;
+    expect(cast(restoredP2.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (Second pick)');
+
+    // Player 2 picks a corp; now player 1's turn
+    const thirdCorp = cast(restoredP2.getWaitingFor(), SelectCard).cards[2].name;
+    pickCard(restoredP2, thirdCorp);
+    expect(restored.corpDraftTurn).eq(0);
+    expect(restoredP2.getWaitingFor()).is.undefined;
+    expect(cast(restoredP1.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (Second pick)');
+
+    // Simulate server restart during corp pool draft round 2
+    restored = Game.deserialize(restored.serialize());
+    restoredP1 = restored.getPlayerById(player.id);
+    restoredP2 = restored.getPlayerById(otherPlayer.id);
+    expect(restored.initialDraftIteration).eq(3);
+    expect(restored.corpDraftTurn).eq(0);
+    expect(restoredP2.getWaitingFor()).is.undefined;
+    expect(cast(restoredP1.getWaitingFor(), SelectCard).title).eq('Select a corporation to keep (Second pick)');
+
+    // Player 1 picks final corp -> moves to initial research phase
+    const fourthCorp = cast(restoredP1.getWaitingFor(), SelectCard).cards[3].name;
+    pickCard(restoredP1, fourthCorp);
+    expect(restored.corpDraftTurn).is.undefined;
+    expect(restored.phase).eq(Phase.RESEARCH);
+  });
 });
 
 // Asserts that the player is offered to reselect their draft card

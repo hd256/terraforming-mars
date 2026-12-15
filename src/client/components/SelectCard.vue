@@ -171,7 +171,7 @@ export default defineComponent({
       return undefined;
     },
     getOwner(card: CardModel): Owner {
-      return this.owners.get(card.name) ?? {name: 'unknown', color: 'neutral'};
+      return this.owners.get(card.name) ?? {name: '', color: 'neutral'};
     },
     isOwnCard(card: CardModel): boolean {
       return this.getOwner(card).color === this.playerView.thisPlayer.color;

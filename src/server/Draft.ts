@@ -349,6 +349,7 @@ export class CorpPoolDraft {
   public startDraft() {
     this.game.corpDraftTurn = this.round === 1 ? 0 : this.game.players.length - 1;
     this.askPlayer();
+    this.game.save();
   }
 
   public restoreDraft() {
