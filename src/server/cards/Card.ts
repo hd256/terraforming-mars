@@ -114,6 +114,7 @@ export abstract class Card implements ICard {
   // Warnings are a read-only set because the X00_000 sets that are just empty consume many MB for no value.
   public warnings: ReadonlySet<Warning> = NO_WARNINGS;
   public additionalProjectCosts?: AdditionalProjectCosts = undefined;
+  public extraTags?: ReadonlyArray<Tag> = undefined;
 
   private internalize(external: StaticCardProperties): InternalProperties {
     const name = external.name;
@@ -221,8 +222,9 @@ export abstract class Card implements ICard {
   public get startingMegaCredits() {
     return this.properties.startingMegaCredits === undefined ? 0 : this.properties.startingMegaCredits;
   }
-  public get tags() {
-    return this.properties.tags === undefined ? [] : this.properties.tags;
+  public get tags(): Array<Tag> {
+    const tags = this.properties.tags ?? [];
+    return this.extraTags === undefined ? tags : [...tags, ...this.extraTags];
   }
   public get cardDiscount() {
     return this.properties.cardDiscount;

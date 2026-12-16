@@ -18,6 +18,7 @@ export interface CardModel {
     reserveUnits?: Readonly<Units>; // Written for The Moon, but useful in other contexts.
     bonusResource?: Array<Resource>; // Used with the Mining cards and Robotic Workforce
     cloneTag?: Tag; // Used with Pathfinders
+    extraTags?: ReadonlyArray<Tag>; // Tags in addition to the printed ones. Used with Pathfinders
     ownerName?: string; // Explicit owner name
     ownerColor?: Color; // Explicit owner color
     standardProjectCanPayWith?: StandardProjectCanPayWith; // Set for standard projects; undefined for regular project cards

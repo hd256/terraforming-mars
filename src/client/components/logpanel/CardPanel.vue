@@ -2,7 +2,7 @@
   <div class="card-panel" v-if="message !== undefined && show">
     <AppButton size="big" type="close" :disableOnServerBusy="false" @click="hideMe" align="right" />
     <div id="log_panel_card" class="cardbox" v-for="name in cards" :key="name">
-      <Card :card="{name, isSelfReplicatingRobotsCard: isSelfReplicatingRobotsCard(name), resources: getResourcesOnCard(name)}" />
+      <Card :card="{name, isSelfReplicatingRobotsCard: isSelfReplicatingRobotsCard(name), resources: getResourcesOnCard(name), extraTags: getExtraTags(name)}" />
     </div>
     <div id="log_panel_card" class="cardbox" v-for="name in globalEvents" :key="name">
       <GlobalEvent :globalEventName="name" type="prior" :showIcons="false" />
@@ -26,6 +26,8 @@ import Card from '@/client/components/card/Card.vue';
 import GlobalEvent from '@/client/components/turmoil/GlobalEvent.vue';
 import AppButton from '@/client/components/common/AppButton.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
+import {pathfindersExtraTags} from '@/common/pathfinders/pathfindersExtraTags';
+import {Tag} from '@/common/cards/Tag';
 import {GlobalEventName} from '@/common/turmoil/globalEvents/GlobalEventName';
 
 export default defineComponent({
@@ -39,6 +41,12 @@ export default defineComponent({
     players: {
       type: Array as () => Array<PublicPlayerModel>,
       required: true,
+    },
+    // True when the game uses the Pathfinders expansion.
+    pathfinders: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   components: {
@@ -69,6 +77,9 @@ export default defineComponent({
     },
     getColony(name: ColonyName): ColonyModel {
       return simpleColonyModel(name);
+    },
+    getExtraTags(cardName: CardName): ReadonlyArray<Tag> | undefined {
+      return this.pathfinders ? pathfindersExtraTags(cardName) : undefined;
     },
     isSelfReplicatingRobotsCard(cardName: CardName) {
       for (const player of this.players) {
