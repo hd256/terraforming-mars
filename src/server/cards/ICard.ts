@@ -46,12 +46,6 @@ export type GetVictoryPointsContext = 'default' | 'projectWorkshop';
 export interface ICard {
   readonly name: CardName;
   readonly tags: ReadonlyArray<Tag>;
-  /**
-   * Tags this card has in addition to its printed tags. `tags` already includes them.
-   *
-   * These depend on the game's options. They are not serialized.
-   */
-  extraTags?: ReadonlyArray<Tag>;
   canPlay(player: IPlayer, canAffordOptions?: CanAffordOptions): boolean;
   play(player: IPlayer): PlayerInput | undefined;
   /**

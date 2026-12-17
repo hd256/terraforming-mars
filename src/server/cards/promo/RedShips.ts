@@ -2,6 +2,7 @@ import {Card} from '../Card';
 import {CardType} from '../../../common/cards/CardType';
 import {IPlayer} from '../../IPlayer';
 import {CardName} from '../../../common/cards/CardName';
+import {Tag} from '../../../common/cards/Tag';
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 import {Resource} from '../../../common/Resource';
@@ -13,6 +14,7 @@ export class RedShips extends Card implements IActionCard {
     super({
       type: CardType.ACTIVE,
       name: CardName.RED_SHIPS,
+      tags: [Tag.MARS],
       cost: 2,
 
       requirements: {oxygen: 4},

@@ -4,6 +4,7 @@ import {CardType} from '../../../common/cards/CardType';
 import {IPlayer} from '../../IPlayer';
 import {Resource} from '../../../common/Resource';
 import {CardName} from '../../../common/cards/CardName';
+import {Tag} from '../../../common/cards/Tag';
 import {DecreaseAnyProduction} from '../../deferredActions/DecreaseAnyProduction';
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
@@ -14,6 +15,7 @@ export class GreatEscarpmentConsortium extends Card implements IProjectCard {
     super({
       type: CardType.AUTOMATED,
       name: CardName.GREAT_ESCARPMENT_CONSORTIUM,
+      tags: [Tag.MARS],
       cost: 6,
 
       requirements: {production: Resource.STEEL, count: 1},

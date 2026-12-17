@@ -3,7 +3,6 @@ import {expect} from 'chai';
 import {globalConfig} from '../getLocalVue';
 import Card from '@/client/components/card/Card.vue';
 import {CardName} from '@/common/cards/CardName';
-import {Tag} from '@/common/cards/Tag';
 import {FakeLocalStorage} from '../FakeLocalStorage';
 
 describe('Card', () => {
@@ -26,16 +25,6 @@ describe('Card', () => {
       },
     });
     expect(wrapper.exists()).to.be.true;
-  });
-
-  it('shows extra tags after the printed tags', () => {
-    const wrapper = shallowMount(Card, {
-      ...globalConfig,
-      props: {
-        card: {name: CardName.MARTIAN_RAILS, extraTags: [Tag.MARS]},
-      },
-    });
-    expect(wrapper.vm.tags).to.deep.eq([Tag.BUILDING, Tag.MARS]);
   });
 
   it('updates when the card changes', async () => {

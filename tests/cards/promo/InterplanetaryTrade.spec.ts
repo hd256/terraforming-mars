@@ -23,10 +23,10 @@ describe('InterplanetaryTrade', () => {
     player.playedCards.push(new ResearchCoordination());
 
     card.play(player);
-    expect(player.production.megacredits).to.eq(4);
+    expect(player.production.megacredits).to.eq(5);
   });
 
-  it('Should only count wild tags up to the max amount of tag types existing (10 at base)', () => {
+  it('Should only count wild tags up to the max amount of tag types existing (11 at base)', () => {
     const card = new InterplanetaryTrade();
     const [/* game */, player] = testGame(1);
 
@@ -39,27 +39,12 @@ describe('InterplanetaryTrade', () => {
     player.playedCards.push(new LunarBeam());
     player.playedCards.push(new ColonizerTrainingCamp());
     card.play(player);
-    expect(player.production.megacredits).to.eq(10);
-  });
-
-  it('Should only count wild tags up to the max amount of tag types existing (11 with venus)', () => {
-    const card = new InterplanetaryTrade();
-    const [/* game */, player] = testGame(1, {venusNextExtension: true});
-    player.playedCards.push(new AdvancedAlloys());
-    player.playedCards.push(new SpaceElevator());
-    player.playedCards.push(new MarsUniversity());
-    player.playedCards.push(new ResearchCoordination());
-    player.playedCards.push(new AdvancedEcosystems());
-    player.playedCards.push(new MaxwellBase());
-    player.playedCards.push(new LunarBeam());
-    player.playedCards.push(new ColonizerTrainingCamp());
-    card.play(player);
     expect(player.production.megacredits).to.eq(11);
   });
 
-  it('Should only count wild tags up to the max amount of tag types existing (12 with venus and moon)', () => {
+  it('Should only count wild tags up to the max amount of tag types existing (12 with venus)', () => {
     const card = new InterplanetaryTrade();
-    const [/* game */, player] = testGame(1, {venusNextExtension: true, moonExpansion: true});
+    const [/* game */, player] = testGame(1, {venusNextExtension: true});
     player.playedCards.push(new AdvancedAlloys());
     player.playedCards.push(new SpaceElevator());
     player.playedCards.push(new MarsUniversity());
@@ -72,7 +57,22 @@ describe('InterplanetaryTrade', () => {
     expect(player.production.megacredits).to.eq(12);
   });
 
-  it('Should only count wild tags up to the max amount of tag types existing (13 with venus, moon, and Mars)', () => {
+  it('Should only count wild tags up to the max amount of tag types existing (13 with venus and moon)', () => {
+    const card = new InterplanetaryTrade();
+    const [/* game */, player] = testGame(1, {venusNextExtension: true, moonExpansion: true});
+    player.playedCards.push(new AdvancedAlloys());
+    player.playedCards.push(new SpaceElevator());
+    player.playedCards.push(new MarsUniversity());
+    player.playedCards.push(new ResearchCoordination());
+    player.playedCards.push(new AdvancedEcosystems());
+    player.playedCards.push(new MaxwellBase());
+    player.playedCards.push(new LunarBeam());
+    player.playedCards.push(new ColonizerTrainingCamp());
+    card.play(player);
+    expect(player.production.megacredits).to.eq(13);
+  });
+
+  it('Should only count wild tags up to the max amount of tag types existing (13 with venus and moon, plus a Mars card)', () => {
     const card = new InterplanetaryTrade();
     const [/* game */, player] = testGame(1, {venusNextExtension: true, moonExpansion: true});
     player.playedCards.push(new AdvancedAlloys());
@@ -85,7 +85,7 @@ describe('InterplanetaryTrade', () => {
     player.playedCards.push(new ColonizerTrainingCamp());
     player.playedCards.push(new DeclarationOfIndependence());
     card.play(player);
-    expect(player.production.megacredits).to.eq(12);
+    expect(player.production.megacredits).to.eq(13);
   });
 
   it('Should give victory points', () => {

@@ -16,7 +16,7 @@ export class MarsUniversity extends Card implements IProjectCard {
     super({
       type: CardType.ACTIVE,
       name: CardName.MARS_UNIVERSITY,
-      tags: [Tag.SCIENCE, Tag.BUILDING],
+      tags: [Tag.SCIENCE, Tag.BUILDING, Tag.MARS],
       cost: 8,
       victoryPoints: 1,
 

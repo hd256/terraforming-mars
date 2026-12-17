@@ -93,7 +93,6 @@ import {generateGameName} from './GameName';
 import {byKey} from '@/common/utils/Ordering';
 import {sanitizeEscapeVelocityOptions} from '@/common/game/escapeVelocity';
 import {ColoniesHandler} from './colonies/ColoniesHandler';
-import {restorePathfindersExtraTags} from './pathfinders/applyPathfindersExtraTags';
 
 // Can be overridden by tests
 let createGameLog: () => Array<LogMessage> = () => [];
@@ -1737,9 +1736,6 @@ export class Game implements IGame, Logger {
     const rng = new SeededRandom(d.seed, d.currentSeed);
 
     const projectDeck = ProjectDeck.deserialize(d.projectDeck, rng);
-    if (gameOptions.pathfindersExpansion) {
-      restorePathfindersExtraTags(players, projectDeck);
-    }
     const corporationDeck = CorporationDeck.deserialize(d.corporationDeck, rng);
     const preludeDeck = PreludeDeck.deserialize(d.preludeDeck, rng);
 

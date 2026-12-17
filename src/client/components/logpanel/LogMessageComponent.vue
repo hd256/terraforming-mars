@@ -60,7 +60,6 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 import {gameLocaleToIntlLocale} from '@/client/utils/LocaleUtils';
 import {range} from '@/common/utils/utils';
 import {renderIcons, renderMarkdown} from '@/client/markdown/markdown';
-import {pathfindersExtraTags} from '@/common/pathfinders/pathfindersExtraTags';
 import {CardResource} from '@/common/CardResource';
 
 const cardTypeToCss: Record<CardType, string | undefined> = {
@@ -143,9 +142,7 @@ export default defineComponent({
       }
       let tagHTML = '';
       if (attrs?.tags === true) {
-        const extraTags = this.viewModel.game.gameOptions.expansions.pathfinders ? pathfindersExtraTags(cardName) : undefined;
-        const tags = [...card.tags, ...extraTags ?? []];
-        tagHTML = '&nbsp;' + (tags.map((tag) => `<div class="log-tag tag-${tag}"></div>`).join(' '));
+        tagHTML = '&nbsp;' + (card.tags.map((tag) => `<div class="log-tag tag-${tag}"></div>`).join(' '));
       }
 
       let costHTML = '';

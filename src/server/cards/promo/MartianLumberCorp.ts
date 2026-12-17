@@ -10,7 +10,7 @@ export class MartianLumberCorp extends Card {
     super({
       name: CardName.MARTIAN_LUMBER_CORP,
       type: CardType.ACTIVE,
-      tags: [Tag.BUILDING, Tag.PLANT],
+      tags: [Tag.BUILDING, Tag.PLANT, Tag.MARS],
       cost: 6,
 
       behavior: {

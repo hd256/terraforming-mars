@@ -2,6 +2,7 @@ import {IProjectCard} from '../IProjectCard';
 import {Card} from '../Card';
 import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
+import {Tag} from '../../../common/cards/Tag';
 import {CardRenderer} from '../render/CardRenderer';
 import {max} from '../Options';
 import {IPlayer} from '../../IPlayer';
@@ -12,6 +13,7 @@ export class HermeticOrderOfMars extends Card implements IProjectCard {
     super({
       type: CardType.AUTOMATED,
       name: CardName.HERMETIC_ORDER_OF_MARS,
+      tags: [Tag.MARS],
       cost: 10,
 
       requirements: {oxygen: 4, max},

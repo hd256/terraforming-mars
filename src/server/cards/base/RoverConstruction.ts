@@ -18,7 +18,7 @@ export class RoverConstruction extends Card implements IProjectCard {
     super({
       type: CardType.ACTIVE,
       name: CardName.ROVER_CONSTRUCTION,
-      tags: [Tag.BUILDING],
+      tags: [Tag.BUILDING, Tag.MARS],
       cost: 8,
       victoryPoints: 1,
 

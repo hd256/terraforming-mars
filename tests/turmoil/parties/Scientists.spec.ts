@@ -37,8 +37,8 @@ describe('Scientists', () => {
     const bonus = SCIENTISTS_BONUS_1;
     bonus.grant(game);
 
-    // This includes Habitat Marte itself, which has a Mars tag.
-    expect(player.megaCredits).to.eq(4);
+    // This includes Habitat Marte itself, and the Mars tag on Search For Life.
+    expect(player.megaCredits).to.eq(5);
   });
 
   it('Ruling bonus 2: Gain 1 M€ for every 3 cards in hand', () => {

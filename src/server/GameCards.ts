@@ -24,7 +24,6 @@ import {ICeoCard} from './cards/ceos/ICeoCard';
 import {PRELUDE2_CARD_MANIFEST} from './cards/prelude2/Prelude2CardManifest';
 import {STAR_WARS_CARD_MANIFEST} from './cards/starwars/StarwarsCardManifest';
 import {UNDERWORLD_CARD_MANIFEST} from './cards/underworld/UnderworldCardManifest';
-import {applyPathfindersExtraTags} from './pathfinders/applyPathfindersExtraTags';
 
 /**
  * Returns the cards available to a game based on its `GameOptions`.
@@ -78,9 +77,6 @@ export class GameCards {
   public getProjectCards() {
     const cards = this.getCards<IProjectCard>('projectCards');
     this.addCustomCards(cards, this.gameOptions.includedCards);
-    if (this.gameOptions.pathfindersExpansion) {
-      applyPathfindersExtraTags(cards);
-    }
     return cards.filter(isIProjectCard);
   }
   public getStandardProjects() {

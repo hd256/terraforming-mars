@@ -2,6 +2,7 @@ import {Card} from '../Card';
 import {CardType} from '../../../common/cards/CardType';
 import {IPlayer} from '../../IPlayer';
 import {CardName} from '../../../common/cards/CardName';
+import {Tag} from '../../../common/cards/Tag';
 import {CardRenderer} from '../render/CardRenderer';
 import {SelectSpace} from '../../inputs/SelectSpace';
 import {IActionCard} from '../ICard';
@@ -26,6 +27,7 @@ export class MarsNomads extends Card implements IActionCard {
     super({
       type: CardType.ACTIVE,
       name: CardName.MARS_NOMADS,
+      tags: [Tag.MARS],
       cost: 13,
 
       metadata: {

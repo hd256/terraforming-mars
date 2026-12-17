@@ -17,7 +17,7 @@ export class NoctisCity extends Card implements IProjectCard {
     super({
       type: CardType.AUTOMATED,
       name: CardName.NOCTIS_CITY,
-      tags: [Tag.CITY, Tag.BUILDING],
+      tags: [Tag.CITY, Tag.BUILDING, Tag.MARS],
       cost: 18,
 
       behavior: {

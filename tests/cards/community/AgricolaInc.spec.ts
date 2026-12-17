@@ -27,10 +27,10 @@ describe('AgricolaInc', () => {
   });
 
   it('Scores endgame VP correctly', () => {
-    expect(card.getVictoryPoints(player)).to.eq(-18);
+    expect(card.getVictoryPoints(player)).to.eq(-20);
 
     player.playedCards.push(new SolarWindPower(), new Research(), new CoronaExtractor());
-    expect(card.getVictoryPoints(player)).to.eq(-11);
+    expect(card.getVictoryPoints(player)).to.eq(-13);
   });
 
   it('Scores endgame VP correctly, with Venus', () => {
@@ -38,19 +38,19 @@ describe('AgricolaInc', () => {
     card.play(player);
     player.playedCards.push(card);
 
-    expect(card.getVictoryPoints(player)).to.eq(-20);
+    expect(card.getVictoryPoints(player)).to.eq(-22);
 
     // Science, Space, Power
     player.playedCards.push(new SolarWindPower());
-    expect(card.getVictoryPoints(player)).to.eq(-14);
+    expect(card.getVictoryPoints(player)).to.eq(-16);
     // Science, Science
     player.playedCards.push(new Research());
-    expect(card.getVictoryPoints(player)).to.eq(-13);
+    expect(card.getVictoryPoints(player)).to.eq(-15);
     // Space, Power
     player.playedCards.push(new CoronaExtractor());
-    expect(card.getVictoryPoints(player)).to.eq(-13);
+    expect(card.getVictoryPoints(player)).to.eq(-15);
     // Venus, Animal, Science
     player.playedCards.push(new VenusianAnimals());
-    expect(card.getVictoryPoints(player)).to.eq(-9);
+    expect(card.getVictoryPoints(player)).to.eq(-11);
   });
 });
